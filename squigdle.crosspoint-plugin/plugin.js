@@ -8,7 +8,7 @@ CrossPoint.registerPlugin(async (container, api) => {
       <select id="sq-size"><option value="w=480&amp;h=800">X4 / X4 Classic</option><option value="w=528&amp;h=792">X3</option></select>
     </span></div>
     <div class="setting-row"><span class="setting-name">Show</span><span class="setting-control">
-      <select id="sq-show"><option value="gallery">Gallery: a surprise from yesterday's best</option><option value="top">Yesterday's top 3</option><option value="mine">My doodle</option><option value="squad">My squad's doodles</option></select>
+      <select id="sq-show"><option value="random">Random doodle</option><option value="top">Yesterday's top 3</option><option value="mine">My doodle</option><option value="squad">My squad's doodles</option></select>
     </span></div>
     <div class="setting-row" id="sq-key-row"><span class="setting-name">Your code</span><span class="setting-control">
       <input id="sq-key" type="password" autocomplete="off" placeholder="From squigdle.com/build">
@@ -19,7 +19,7 @@ CrossPoint.registerPlugin(async (container, api) => {
     <div class="setting-row"><button class="btn-small btn-add" id="sq-save" type="button">Save</button></div>
     <p id="sq-status" role="status"></p>`;
   const $ = (id) => container.querySelector('#sq-' + id);
-  const isOpen = (show) => show === 'gallery' || show === 'top';
+  const isOpen = (show) => show === 'random' || show === 'top';
   const say = (s) => ($('status').textContent = s);
 
   function sync() {
@@ -30,12 +30,12 @@ CrossPoint.registerPlugin(async (container, api) => {
   try {
     const res = await fetch('/download?path=' + encodeURIComponent(path));
     const saved = res.ok ? await res.json() : {};
-    // The end of a squigdle.com/art address: gallery.bmp?w=480&h=800, or
+    // The end of a squigdle.com/art address: random.bmp?w=480&h=800, or
     // squad/<id>.bmp?w=480&h=800&code=<code>
     const [, show, squad, w, h, code] = /^(\w+)(?:\/([\w-]+))?\.bmp\?w=(\d+)&h=(\d+)(?:&code=(.*))?$/.exec(saved.art || '') || [];
     if (show) {
       $('size').value = 'w=' + w + '&h=' + h;
-      $('show').value = show;
+      $('show').value = show === 'gallery' ? 'random' : show; // its name in 0.2.0
       $('group').value = squad || '';
       $('key').value = code || '';
     }

@@ -4,6 +4,6 @@
   "mount": "settings",
   "description": "A new doodle on your sleep screen every time you put your reader down.",
   "author": "Squigdle",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "files": ["manifest.json", "device.json", "plugin.js", "README.md", "config.json"]
 }

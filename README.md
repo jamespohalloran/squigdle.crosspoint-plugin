@@ -5,8 +5,8 @@ A new doodle on your Xteink's sleep screen every time you put it down.
 <img src="cover.jpg" width="420" alt="An Xteink X4 Classic on a fridge, its sleep screen showing yesterday's top 3 Squigdle doodles: Shark Tooth Lizard, Alien kitty and gangster cat">
 
 [Squigdle](https://squigdle.com) is a daily drawing game: everyone gets the same
-three squiggles and turns them into a doodle. This plugin shows a surprise from
-yesterday's best, the top 3, your own doodle, or your squad's.
+three squiggles and turns them into a doodle. This plugin shows a random doodle,
+yesterday's top 3, your own doodle, or your squad's.
 
 ## Install
 
@@ -38,7 +38,8 @@ Open the reader's web page (File Transfer) and go to **Plugins** to:
   `config.json` on the SD card; turn it off any time at
   [squigdle.com/build](https://squigdle.com/build).
 
-Want doodles on something else? [Build with Squigdle](https://squigdle.com/build).
+Want doodles on another screen? See [squigdle.com/displays](https://squigdle.com/displays),
+or [build something](https://squigdle.com/build).
 
 ## License
 

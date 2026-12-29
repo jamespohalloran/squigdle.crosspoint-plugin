@@ -3,8 +3,8 @@
 A new doodle on your sleep screen every time you put your reader down.
 
 Squigdle (squigdle.com) is a daily drawing game: everyone gets the same three
-squiggles and turns them into a doodle. This shows a surprise from yesterday's
-best, the top 3, your own doodle, or your squad's.
+squiggles and turns them into a doodle. This shows a random doodle, yesterday's
+top 3, your own doodle, or your squad's.
 
 ## Set up
 
