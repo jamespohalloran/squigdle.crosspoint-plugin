@@ -8,10 +8,10 @@ CrossPoint.registerPlugin(async (container, api) => {
       <select id="sq-size"><option value="w=480&amp;h=800">X4 / X4 Classic</option><option value="w=528&amp;h=792">X3</option></select>
     </span></div>
     <div class="setting-row"><span class="setting-name">Show</span><span class="setting-control">
-      <select id="sq-show"><option value="best">Yesterday's top 3</option><option value="mine">My doodle</option><option value="group">My squad's doodles</option></select>
+      <select id="sq-show"><option value="gallery">Gallery: a surprise from yesterday's best</option><option value="top">Yesterday's top 3</option><option value="mine">My doodle</option><option value="squad">My squad's doodles</option></select>
     </span></div>
     <div class="setting-row" id="sq-key-row"><span class="setting-name">Your code</span><span class="setting-control">
-      <input id="sq-key" type="password" autocomplete="off" placeholder="From squigdle.com/displays/codes">
+      <input id="sq-key" type="password" autocomplete="off" placeholder="From squigdle.com/build">
     </span></div>
     <div class="setting-row" id="sq-group-row"><span class="setting-name">Squad link</span><span class="setting-control">
       <input id="sq-group" type="text" placeholder="squigdle.com/g/...">
@@ -19,21 +19,26 @@ CrossPoint.registerPlugin(async (container, api) => {
     <div class="setting-row"><button class="btn-small btn-add" id="sq-save" type="button">Save</button></div>
     <p id="sq-status" role="status"></p>`;
   const $ = (id) => container.querySelector('#sq-' + id);
+  const isOpen = (show) => show === 'gallery' || show === 'top';
   const say = (s) => ($('status').textContent = s);
 
   function sync() {
-    $('key-row').style.display = $('show').value === 'best' ? 'none' : '';
-    $('group-row').style.display = $('show').value === 'group' ? '' : 'none';
+    $('key-row').style.display = isOpen($('show').value) ? 'none' : '';
+    $('group-row').style.display = $('show').value === 'squad' ? '' : 'none';
   }
 
   try {
     const res = await fetch('/download?path=' + encodeURIComponent(path));
     const saved = res.ok ? await res.json() : {};
-    const show = new URLSearchParams(saved.show || '');
-    if (saved.size) $('size').value = saved.size;
-    $('show').value = show.get('show') || 'best';
-    $('key').value = show.get('key') || '';
-    $('group').value = show.get('group') || '';
+    // The end of a squigdle.com/art address: gallery.bmp?w=480&h=800, or
+    // squad/<id>.bmp?w=480&h=800&code=<code>
+    const [, show, squad, w, h, code] = /^(\w+)(?:\/([\w-]+))?\.bmp\?w=(\d+)&h=(\d+)(?:&code=(.*))?$/.exec(saved.art || '') || [];
+    if (show) {
+      $('size').value = 'w=' + w + '&h=' + h;
+      $('show').value = show;
+      $('group').value = squad || '';
+      $('key').value = code || '';
+    }
   } catch {
     say("Couldn't read the saved settings.");
   }
@@ -47,14 +52,12 @@ CrossPoint.registerPlugin(async (container, api) => {
     const link = $('group').value.trim();
     const group = (link.match(/\/g\/([A-Za-z0-9_-]{1,32})/) || link.match(/^([A-Za-z0-9_-]{1,32})$/) || [])[1];
     // The reader puts these into the address as they are, so check them here.
-    if (show !== 'best' && !/^[A-Za-z0-9_-]+$/.test(key)) return say('That needs your code, from squigdle.com/displays/codes.');
-    if (show === 'group' && !group) return say("That needs your squad's link: squigdle.com/g/...");
-    let query = 'show=' + show;
-    if (show !== 'best') query += '&key=' + key;
-    if (show === 'group') query += '&group=' + group;
+    if (!isOpen(show) && !/^[A-Za-z0-9_-]+$/.test(key)) return say('That needs your code, from squigdle.com/build.');
+    if (show === 'squad' && !group) return say("That needs your squad's link: squigdle.com/g/...");
+    const art = show + (show === 'squad' ? '/' + group : '') + '.bmp?' + $('size').value + (isOpen(show) ? '' : '&code=' + key);
     $('save').disabled = true;
     try {
-      await api.writeFile(path, btoa(JSON.stringify({ size: $('size').value, show: query })));
+      await api.writeFile(path, btoa(JSON.stringify({ art })));
       say('Saved. Put the reader to sleep to see it.');
     } catch (err) {
       say("Couldn't save: " + err.message);

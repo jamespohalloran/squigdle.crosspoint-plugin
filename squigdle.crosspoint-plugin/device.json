@@ -7,7 +7,7 @@
   "events": {
     "sleep.enter": {
       "download": {
-        "url": "https://squigdle.com/ambient/screen.bmp?{cfg.size}&{cfg.show}",
+        "url": "https://squigdle.com/art/{cfg.art}",
         "dest": "/sleep.bmp"
       }
     }
